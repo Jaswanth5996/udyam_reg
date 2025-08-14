@@ -19,7 +19,7 @@ const Home = () => {
   const [aadhaarBlockError, setAadhaarBlockError] = useState("");
   const [nameError, setNameError] = useState("");
   const [otpError, setOtpError] = useState("");
-  const [otpStep, setOtpStep] = useState(false); // true when Aadhaar & name correct
+  const [otpStep, setOtpStep] = useState(false);
   const [showPanForm, setShowPanForm] = useState(false);
   const [savedData, setSavedData] = useState({ aadhaar: "", name: "" });
 
@@ -27,7 +27,6 @@ const Home = () => {
     register,
     handleSubmit,
     formState: { errors },
-    setValue
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -48,12 +47,11 @@ const Home = () => {
     }
 
     setSavedData({ aadhaar: data.aadhaar, name: data.name });
-    setOtpStep(true); // Show OTP input instead of Validate button
+    setOtpStep(true);
   };
 
-  const onVerifyOtp = (e) => {
-    e.preventDefault();
-    const enteredOtp = e.target.otp.value;
+  const onVerifyOtp = () => {
+    const enteredOtp = document.querySelector('input[name="otp"]').value;
 
     if (enteredOtp !== correctOtp) {
       setOtpError("Invalid OTP. Please try again.");
@@ -61,7 +59,7 @@ const Home = () => {
     }
 
     setOtpError("");
-    setShowPanForm(true); // Show PAN form below Aadhaar section
+    setShowPanForm(true);
   };
 
   return (
@@ -73,6 +71,7 @@ const Home = () => {
         </h2>
       </div>
 
+      {/* Aadhaar verification form */}
       <form
         onSubmit={handleSubmit(onValidateAadhaar)}
         className="max-w-5xl mx-auto mt-10 bg-white shadow-md rounded-md"
@@ -94,6 +93,7 @@ const Home = () => {
                 readOnly={otpStep || showPanForm}
                 className="w-full border border-gray-300 rounded px-3 py-2"
               />
+              {errors.aadhaar && <p className="text-red-500 text-sm">{errors.aadhaar.message}</p>}
             </div>
             <div>
               <label className="block text-left font-semibold mb-1">
@@ -107,6 +107,7 @@ const Home = () => {
                 readOnly={otpStep || showPanForm}
                 className="w-full border border-gray-300 rounded px-3 py-2"
               />
+              {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
             </div>
           </div>
 
@@ -124,7 +125,7 @@ const Home = () => {
           </div>
 
           <div>
-            {/* Show Validate button OR OTP form */}
+            {/* Show Validate button OR OTP input */}
             {!otpStep && !showPanForm && (
               <button
                 type="submit"
@@ -135,7 +136,7 @@ const Home = () => {
             )}
 
             {otpStep && !showPanForm && (
-              <form onSubmit={onVerifyOtp} className="flex space-x-2 mt-3">
+              <div className="flex space-x-2 mt-3">
                 <input
                   type="text"
                   name="otp"
@@ -143,12 +144,13 @@ const Home = () => {
                   className="border px-3 py-2 rounded"
                 />
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={onVerifyOtp}
                   className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
                 >
                   Verify OTP
                 </button>
-              </form>
+              </div>
             )}
 
             {(aadhaarBlockError || nameError) && (
@@ -164,8 +166,12 @@ const Home = () => {
         </div>
       </form>
 
-      {/* Show PAN form below Aadhaar verification when OTP verified */}
-      {showPanForm && <PanVerification />}
+      {/* PAN form appears directly below Aadhaar section after OTP verified */}
+      {showPanForm && (
+        <div className="max-w-5xl mx-auto mt-5">
+          <PanVerification />
+        </div>
+      )}
 
       <div className="pt-5 text-blue-500 font-extrabold pb-9">
         <marquee>
